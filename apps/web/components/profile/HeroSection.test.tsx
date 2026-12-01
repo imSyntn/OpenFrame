@@ -4,6 +4,7 @@ import { HeroSection } from "./HeroSection";
 import { useUserDetails } from "@/hooks";
 import { useUserStore } from "@/store";
 import { useProfileStore } from "../Provider";
+import { useSearchParams } from "next/navigation";
 
 vi.mock("@workspace/ui/components/tooltip", () => ({
   TooltipProvider: ({ children }: { children: React.ReactNode }) => (
@@ -28,6 +29,15 @@ vi.mock("../Provider", () => ({
 
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(),
+  useSearchParams: vi.fn(() => new URLSearchParams()),
+  useRouter: vi.fn(() => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
+  })),
 }));
 
 describe("Profile HeroSection", () => {

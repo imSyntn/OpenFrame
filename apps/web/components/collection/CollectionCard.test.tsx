@@ -1,9 +1,30 @@
-import { describe, it, expect, vi } from "vitest";
+
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CollectionCard } from "./CollectionCard";
 import type { Collection } from "@workspace/types";
-import { useGlobalStateStore } from "@/store";
+
+const { setOpenCollectionModal } = vi.hoisted(() => ({
+  setOpenCollectionModal: vi.fn(),
+}));
+
+vi.mock("@/store", () => {
+  const state = {
+    setOpenCollectionModal,
+  };
+
+  return {
+    useGlobalStateStore: Object.assign(
+      vi.fn((selector) =>
+        selector ? selector(state) : state,
+      ),
+      {
+        getState: vi.fn(() => state),
+      },
+    ),
+  };
+});
 
 const mockCollection: Collection = {
   id: "col_100",
@@ -23,33 +44,48 @@ const mockCollection: Collection = {
 } as unknown as Collection;
 
 describe("CollectionCard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("renders collection title, description, cover image, and creator info", () => {
     render(<CollectionCard collection={mockCollection} />);
 
-    expect(screen.getByText("Nature Photography")).toBeInTheDocument();
     expect(
-      screen.getByText("Collection of forest and mountain photos"),
+      screen.getByText("Nature Photography"),
     ).toBeInTheDocument();
-    expect(screen.getByText("John Doe")).toBeInTheDocument();
 
-    const coverImg = screen.getByAltText("Nature Photography");
-    expect(coverImg).toHaveAttribute("src", "https://example.com/cover.jpg");
+    expect(
+      screen.getByText(
+        "Collection of forest and mountain photos",
+      ),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText("John Doe"),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByAltText("Nature Photography"),
+    ).toHaveAttribute(
+      "src",
+      "https://example.com/cover.jpg",
+    );
   });
 
   it("triggers setOpenCollectionModal when card is clicked", async () => {
     const user = userEvent.setup();
-    const setOpenCollectionModalSpy = vi.spyOn(
-      useGlobalStateStore.getState(),
-      "setOpenCollectionModal",
-    );
 
     render(<CollectionCard collection={mockCollection} />);
 
-    const card = screen.getByText("Nature Photography").closest("div");
-    if (card) {
-      await user.click(card);
-    }
+    await user.click(
+      screen.getByText("Nature Photography"),
+    );
 
-    expect(setOpenCollectionModalSpy).toHaveBeenCalledWith(mockCollection);
+    expect(setOpenCollectionModal).toHaveBeenCalledTimes(1);
+
+    expect(setOpenCollectionModal).toHaveBeenCalledWith(
+      mockCollection,
+    );
   });
 });

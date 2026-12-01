@@ -23,3 +23,26 @@ vi.mock("react-responsive-masonry", () => ({
   default: ({ children }: { children: React.ReactNode }) => children,
   ResponsiveMasonry: ({ children }: { children: React.ReactNode }) => children,
 }));
+
+vi.mock("@sentry/nextjs", () => ({
+  init: vi.fn(),
+  captureException: vi.fn(),
+  captureMessage: vi.fn(),
+  captureEvent: vi.fn(),
+  setUser: vi.fn(),
+  setTag: vi.fn(),
+  setTags: vi.fn(),
+  setContext: vi.fn(),
+  setExtra: vi.fn(),
+  addBreadcrumb: vi.fn(),
+  flush: vi.fn().mockResolvedValue(true),
+  startSpan: vi.fn((_options, callback) => callback()),
+  withScope: vi.fn((callback) =>
+    callback({
+      setTag: vi.fn(),
+      setExtra: vi.fn(),
+      setContext: vi.fn(),
+      setUser: vi.fn(),
+    }),
+  ),
+}));

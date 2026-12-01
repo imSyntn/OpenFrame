@@ -45,38 +45,40 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+        - name: pre-prod deployment skipped
+        - run: echo 'skipped'
+      # - name: Checkout repository
+      #   uses: actions/checkout@v4
+      #   with:
+      #     ref: ${{ github.event.workflow_run.head_sha }}
 
-      - name: Deploy to VPS
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          password: ${{ secrets.VPS_PASSWORD }}
-          script: |
-            cd /root/OpenFrame
+      # - name: Deploy to VPS
+      #   uses: appleboy/ssh-action@v1
+      #   with:
+      #     host: ${{ secrets.VPS_HOST }}
+      #     username: ${{ secrets.VPS_USERNAME }}
+      #     password: ${{ secrets.VPS_PASSWORD }}
+      #     script: |
+      #       cd /root/OpenFrame
 
-            echo "Pulling latest code..."
-            git pull origin pre-prod
+      #       echo "Pulling latest code..."
+      #       git pull origin pre-prod
 
-            echo "Installing dependencies..."
-            pnpm install --frozen-lockfile
+      #       echo "Installing dependencies..."
+      #       pnpm install --frozen-lockfile
 
-            echo "Generating database..."
-            pnpm db:generate
+      #       echo "Generating database..."
+      #       pnpm db:generate
 
-            echo "Building packages..."
-            pnpm --filter @workspace/schema run build
-            pnpm --filter @workspace/lib run build
-            pnpm --filter @workspace/constants run build
-            pnpm --filter backend run build
+      #       echo "Building packages..."
+      #       pnpm --filter @workspace/schema run build
+      #       pnpm --filter @workspace/lib run build
+      #       pnpm --filter @workspace/constants run build
+      #       pnpm --filter backend run build
 
-            echo "Resetting tmux..."
-            tmux kill-session -t backend || true
+      #       echo "Resetting tmux..."
+      #       tmux kill-session -t backend || true
 
-            echo "Starting server..."
-            tmux new-session -d -s backend \
-              'pnpm --filter backend run start'
+      #       echo "Starting server..."
+      #       tmux new-session -d -s backend \
+      #         'pnpm --filter backend run start'
