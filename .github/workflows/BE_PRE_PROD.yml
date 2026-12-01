@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
         - name: pre-prod deployment skipped
-        - run: echo 'skipped'
+          run: echo 'skipped'
       # - name: Checkout repository
       #   uses: actions/checkout@v4
       #   with:
